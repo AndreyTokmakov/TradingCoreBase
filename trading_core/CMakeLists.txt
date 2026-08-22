@@ -154,6 +154,13 @@ add_executable(${PROJECT_NAME}
         ${TESTS}/strategy/imbalance_strategy_test.cpp
         ${TESTS}/strategy/strategy_executor_test.cpp
         ${TESTS}/config/json_config_loader_test.cpp
+        ${TESTS}/integration/trading_integration_test.cpp
+        ${TESTS}/test_support/test_market_data_parser.hpp
+        ${TESTS}/test_support/test_market_data_parser.cpp
+        ${TESTS}/test_support/mock_execution_gateway.hpp
+        ${TESTS}/test_support/trading_test_configuration.hpp
+        ${TESTS}/test_support/trading_test_environment.hpp
+        ${TESTS}/test_support/trading_test_environment.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/Utilities")

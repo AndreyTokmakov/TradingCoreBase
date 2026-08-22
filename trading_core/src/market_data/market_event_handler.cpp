@@ -43,10 +43,8 @@ namespace trading::market_data
     void MarketEventHandler::onMarketEvent(const MarketEvent& event)
     {
         recorder.record(event);
-
         const strategy::Signal signal = strategy.evaluate(event);
         const strategy::StrategyExecutionResult result = executor.execute(signal, event);
-
         if (!result) {
             // TODO:  Order creation failed.  log / metrics / risk event.
             return;
@@ -58,7 +56,6 @@ namespace trading::market_data
         [[maybe_unused]]
         const OrderId orderId = result->value();
 
-        // Order was successfully created.
-        // TODO: log / metrics.
+        // TODO: Order was successfully created.  ----> log / metrics -
     }
 }

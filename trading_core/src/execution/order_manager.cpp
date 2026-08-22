@@ -104,13 +104,6 @@ namespace trading::execution
         order.status = report.status;
         order.filledQuantity = report.filledQuantity;
 
-
-        // ????????????/
-        /*
-        if (report.execType == ExecType::Trade)
-            position.applyTrade(report.side, report.price, report.quantity);
-        */
-
         return true;
     }
 

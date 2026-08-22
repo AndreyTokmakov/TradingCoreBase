@@ -29,12 +29,13 @@ namespace trading::market_data
         valid = false;
     }
 
+    // TODO: Rename --- Snapshot
     void OrderBook::replace(const SequenceNumber sequence,
-                            const Levels& spanBids,
-                            const Levels& spanAsks)
+                            const Levels& snapBids,
+                            const Levels& snapAsks)
     {
-        bids = spanBids;
-        asks = spanAsks;
+        bids = snapBids;
+        asks = snapAsks;
         sequenceNumber = sequence;
         valid = true;
     }

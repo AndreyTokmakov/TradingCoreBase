@@ -35,9 +35,9 @@ namespace trading::market_data
 
         void clear() noexcept;
 
-        void replace(const SequenceNumber sequence,
-                     const Levels& bids,
-                     const Levels& asks);
+        void replace(SequenceNumber sequence,
+                     const Levels& snapBids,
+                     const Levels& snapAsks);
 
         [[nodiscard]]
         bool applyUpdate(const BookUpdate& update) noexcept;

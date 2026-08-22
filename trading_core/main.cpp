@@ -29,6 +29,7 @@ void position_manager_test();
 void imbalance_strategy_test();
 void strategy_executor_test();
 void json_config_loader_test();
+void trading_integration_test();
 
 // TODO:
 //   Metrics
@@ -79,6 +80,16 @@ namespace
         strategy_executor_test();
         json_config_loader_test();
     }
+
+    [[maybe_unused]]
+    void runIntegrationTests(const std::vector<std::string_view>&)
+    {
+        // TODO:
+        //  - сделать generic часть - композицию всех модулей
+        //  - так что бы Inject-ить туда только Exchange специфичные Mock-b
+
+        trading_integration_test();
+    }
 }
 
 int main([[maybe_unused]] const int argc,
@@ -87,7 +98,8 @@ int main([[maybe_unused]] const int argc,
     const std::vector<std::string_view> parameters(argv + 1, argv + argc);
 
     // runApp(parameters);
-    runTests(parameters);
+    // runTests(parameters);
+    runIntegrationTests(parameters);
 
     return EXIT_SUCCESS;
 }
