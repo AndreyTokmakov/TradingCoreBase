@@ -43,15 +43,35 @@ Description : application.cpp
 */
 
 #include "application.hpp"
+#include "json_config_loader.hpp"
+
+namespace
+{
+    using trading::config::Error;
+    using trading::config::Config;
+    using trading::config::JsonConfigLoader;
+
+    [[nodiscard]]
+    Config loadConfig(const std::filesystem::path& configPath)
+    {
+        if (const std::expected<Config, Error> result = JsonConfigLoader::load(configPath))
+            return *result;
+        throw std::runtime_error {"Failed to load configuration: " +configPath.string()};
+    }
+}
 
 namespace trading::app
 {
-    Application::Application():
+    Application::Application(const std::filesystem::path& configPath):
+        config { loadConfig(configPath) },
         orderBook {},
         recorder {},
-        position { InstrumentId { 1 } },
-        riskManager {},
-        strategy {},
+        position { config.instrument },
+        riskManager { config.riskLimits },
+        strategy {
+            config.strategy.thresholdNumerator,
+            config.strategy.thresholdDenominator
+        },
         binanceExecutionGateway {},
         orderManager { binanceExecutionGateway, riskManager, position },
         strategyExecutor { orderManager, Quantity { 100'000'000 } },
@@ -61,24 +81,12 @@ namespace trading::app
         marketDataMessageHandler { marketDataParser, bookBuilder },
         marketDataSource {}
     {
-        configureRisk();
         configureMarketData();
     }
 
     Application::~Application()
     {
         stop();
-    }
-
-    void Application::configureRisk()
-    {
-        constexpr risk::RiskLimits limits {
-            .maxOrderQuantity = Quantity { 100'000'000 },
-            .maxPositionQuantity = Quantity { 500'000'000 },
-            .maxNotional = Price { 100'000'000'000'000 }
-        };
-
-        riskManager.setLimits(limits);
     }
 
     void Application::configureMarketData()

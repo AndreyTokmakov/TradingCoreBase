@@ -4,27 +4,29 @@ Created on  : 22.08.2026
 Author      : Andrei Tokmakov
 Version     : 1.0
 Copyright   : Your copyright notice
-Description : JSON configuration loader.
+Description : JSON configuration loader interface.
 ============================================================================**/
 
 #ifndef FINANCETECHNOLOGYPROJECTS_JSON_CONFIG_LOADER_HPP
 #define FINANCETECHNOLOGYPROJECTS_JSON_CONFIG_LOADER_HPP
 
+#include "config.hpp"
+
 #include <expected>
 #include <filesystem>
 
-#include "config.hpp"
-
-
 namespace trading::config
 {
-    enum class Error: uint8_t
-    {
-        FileOpenFailed,
-        InvalidJson,
-        InvalidConfiguration
-    };
-
+    /**
+     * @brief Loads application configuration from a JSON file.
+     *
+     * JsonConfigLoader is responsible only for translating JSON data into
+     * the canonical Config representation.
+     *
+     * It does not construct application components and does not know about
+     * concrete exchange gateways, strategies, recorders or other runtime
+     * objects.
+     */
     class JsonConfigLoader final
     {
     public:
@@ -33,4 +35,4 @@ namespace trading::config
     };
 }
 
-#endif // FINANCETECHNOLOGYPROJECTS_JSON_CONFIG_LOADER_HPP
+#endif //FINANCETECHNOLOGYPROJECTS_JSON_CONFIG_LOADER_HPP

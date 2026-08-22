@@ -9,8 +9,11 @@ Description :
 
 
 #include <iostream>
+#include <filesystem>
 #include <vector>
 #include <string_view>
+
+#include "app/application.hpp"
 
 
 void order_book_test();
@@ -25,44 +28,64 @@ void position_test();
 void position_manager_test();
 void imbalance_strategy_test();
 void strategy_executor_test();
+void json_config_loader_test();
 
 // TODO:
-//   Config
 //   Metrics
 //   Logging
-//   CPU
+//   Workers Thrads Affinity
 
 /*
 tests/
-├── execution
-│   ├── execution_report_handler_test.cpp
-│   └── order_manager_test.cpp
-│
 ├── integration
 │   ├── market_data_to_strategy_test.cpp
 │   └── order_execution_flow_test.cpp
-│
-
 */
+
+namespace
+{
+    void runApp(const std::vector<std::string_view>& parameters)
+    {
+        const std::filesystem::path configPath = parameters.empty() ?  "config.json" : parameters.front();
+        try
+        {
+            trading::app::Application application { configPath };
+            application.start();
+
+            // Application lifetime will be controlled here.
+            // TODO: Add signal handling / graceful shutdown.
+        }
+        catch (const std::exception& error)
+        {
+            std::cerr << "Application startup failed: "<< error.what() << '\n';
+        }
+    }
+
+    void runTests(const std::vector<std::string_view>& )
+    {
+        order_book_test();
+        order_manager_test();
+        market_event_handler_test();
+        execution_report_handler_test();
+        book_builder_test();
+        pnl_calculator_test();
+        risk_manager_test();
+        trade_recorder_test();
+        position_test();
+        position_manager_test();
+        imbalance_strategy_test();
+        strategy_executor_test();
+        json_config_loader_test();
+    }
+}
 
 int main([[maybe_unused]] const int argc,
          [[maybe_unused]] char** argv)
 {
-    const std::vector<std::string_view> args(argv + 1, argv + argc);
+    const std::vector<std::string_view> parameters(argv + 1, argv + argc);
 
-
-    order_book_test();
-    order_manager_test();
-    market_event_handler_test();
-    execution_report_handler_test();
-    book_builder_test();
-    pnl_calculator_test();
-    risk_manager_test();
-    trade_recorder_test();
-    position_test();
-    position_manager_test();
-    imbalance_strategy_test();
-    strategy_executor_test();
+    // runApp(parameters);
+    runTests(parameters);
 
     return EXIT_SUCCESS;
 }

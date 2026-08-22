@@ -57,6 +57,7 @@ Description : application.hpp
 #ifndef FINANCETECHNOLOGYPROJECTS_APPLICATION_HPP
 #define FINANCETECHNOLOGYPROJECTS_APPLICATION_HPP
 
+#include "config.hpp"
 #include "binance_market_data_parser.hpp"
 #include "binance_market_data_source.hpp"
 #include "binance_execution_gateway.hpp"
@@ -72,7 +73,7 @@ namespace trading::app
     class Application final
     {
     public:
-        Application();
+        Application(const std::filesystem::path& configPath);
         ~Application();
 
         Application(const Application&) = delete;
@@ -85,19 +86,24 @@ namespace trading::app
         void stop();
 
     private:
-        void configureRisk();
+        config::Config config;
+
         void configureMarketData();
 
         market_data::OrderBook orderBook;
         recording::TradeRecorder recorder;
         position::Position position;
         risk::RiskManager riskManager;
+
         strategy::ImbalanceStrategy strategy;
+
         exchanges::binance::BinanceExecutionGateway binanceExecutionGateway;
         execution::OrderManager orderManager;
         strategy::StrategyExecutor strategyExecutor;
+
         market_data::MarketEventHandler marketEventHandler;
         market_data::BookBuilder bookBuilder;
+
         exchanges::binance::BinanceMarketDataParser marketDataParser;
         market_data::MarketDataMessageHandler marketDataMessageHandler;
         exchanges::binance::BinanceMarketDataSource marketDataSource;

@@ -150,6 +150,7 @@ add_executable(${PROJECT_NAME}
         ${TESTS}/position/position_manager_test.cpp
         ${TESTS}/strategy/imbalance_strategy_test.cpp
         ${TESTS}/strategy/strategy_executor_test.cpp
+        ${TESTS}/config/json_config_loader_test.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/Utilities")
