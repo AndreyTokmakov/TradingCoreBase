@@ -11,18 +11,10 @@
 *.gch
 *.pch
 
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
 # Compiled Dynamic libraries
 *.so
 *.dylib
 *.dll
-*.so.*
-
 
 # Fortran module files
 *.mod
@@ -39,31 +31,21 @@
 *.out
 *.app
 
-# Build directories
-build/
-Build/
-build-*/
+# Executables
+*callgrind.out.*
 
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
 
-# Temporary files
-*.tmp
-*.log
-*.bak
-*.swp
+/cmake-build-debug*
+/cmake-build-release*
+/build*
+/FinTechMarketProjects/data/*
+/FuzzingExperiments/fuzzer
+/FuzzingExperiments/crash*
+test_bin
 
-# vcpkg
-vcpkg_installed/
+.idea/
+.vscode/
+*.code-workspace
 
-# debug information files
-*.dwo
 
-# test output & cache
-Testing/
-.cache/
+
