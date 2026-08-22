@@ -83,6 +83,9 @@ add_executable(${PROJECT_NAME}
         ${MARKET_DATA}/model/book_update.hpp
         ${MARKET_DATA}/model/market_event.hpp
         ${MARKET_DATA}/model/parse_result.hpp
+        ${MARKET_DATA}/model/order_book_levels.hpp
+        ${MARKET_DATA}/model/snapshot.hpp
+
         ${MARKET_DATA}/interfaces/market_event_handler.hpp
         ${MARKET_DATA}/interfaces/market_data_parser.hpp
         ${MARKET_DATA}/interfaces/market_data_source.hpp

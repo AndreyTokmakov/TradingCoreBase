@@ -18,8 +18,12 @@ namespace
     using trading::Price;
     using trading::Quantity;
     using testing::Assert;
+    using trading::Timestamp;
     using trading::SequenceNumber;
     using trading::Side;
+    using trading::OrderType;
+    using trading::InstrumentId;
+    using trading::OrderStatus;
 
     using trading::testing::TradingTestEnvironment;
     using trading::testing::TradingTestConfiguration;
@@ -34,12 +38,14 @@ namespace
             { Price { 60001 }, Quantity { 1 } }
         };
 
-        const bool applied = environment.bookBuilder.applySnapshot(
-            trading::SequenceNumber { 0 },
-            bids,
-            asks,
-            trading::Timestamp { 1000 }
-        );
+        const trading::market_data::Snapshot snapshot {
+            .instrument = InstrumentId { 1 },
+            .sequence = SequenceNumber { 0 },
+            .exchangeTimestamp = Timestamp { 1'000'000 },
+            .bids = bids,
+            .asks = asks
+        };
+        const bool applied = environment.bookBuilder.applySnapshot(snapshot);
 
         Assert(applied,"Initial order book snapshot must be applied");
         Assert(environment.orderBook.isValid(),"OrderBook must be valid after snapshot");
@@ -51,7 +57,7 @@ namespace
             BookUpdate {
                 .instrument = environment.instrument,
                 .sequence = SequenceNumber { 1 },
-                .exchangeTimestamp = trading::Timestamp { 1001 },
+                .exchangeTimestamp = Timestamp { 1001 },
                 .side = Side::Buy,
                 .price = Price { 60000 },
                 .quantity = Quantity { 100 }
@@ -62,7 +68,7 @@ namespace
             BookUpdate {
                 .instrument = environment.instrument,
                 .sequence = SequenceNumber { 2 },
-                .exchangeTimestamp = trading::Timestamp { 1002 },
+                .exchangeTimestamp = Timestamp { 1002 },
                 .side = Side::Sell,
                 .price = Price { 60001 },
                 .quantity = Quantity { 1 }
@@ -73,7 +79,7 @@ namespace
             BookUpdate {
                 .instrument = environment.instrument,
                 .sequence = SequenceNumber { 3 },
-                .exchangeTimestamp = trading::Timestamp { 1003 },
+                .exchangeTimestamp = Timestamp { 1003 },
                 .side = Side::Sell,
                 .price = Price { 60002 },
                 .quantity = Quantity { 1 }
@@ -85,7 +91,7 @@ namespace
 void trading_integration_test()
 {
     TradingTestEnvironment environment { TradingTestConfiguration {
-        .instrument = trading::InstrumentId { 1 },
+        .instrument = InstrumentId { 1 },
         .orderQuantity = Quantity { 1 },
         .thresholdNumerator = 7,
         .thresholdDenominator = 10
@@ -98,7 +104,6 @@ void trading_integration_test()
     environment.messageHandler.onMessage("market-data-2");
     environment.messageHandler.onMessage("market-data-3");
 
-    std::cout << environment.recorder.marketEventCount() << std::endl;
     Assert(environment.recorder.marketEventCount() == 4,"Three MarketEvents must be produced");
     Assert(environment.executionGateway.hasOrder(),"Strategy must eventually send an order to execution gateway");
     Assert(environment.executionGateway.orderCount() == 4,"Three orders must be submitted");
@@ -107,9 +112,9 @@ void trading_integration_test()
 
     Assert(order.clientOrderId == trading::OrderId { 4 },"Last order must have client order ID 4");
     Assert(order.instrument == environment.instrument,"Order instrument must match configured instrument");
-    Assert(order.side == trading::Side::Buy,"Strong bid imbalance must produce Buy order");
-    Assert(order.type == trading::OrderType::Limit,"StrategyExecutor must create a Limit order");
+    Assert(order.side == Side::Buy,"Strong bid imbalance must produce Buy order");
+    Assert(order.type == OrderType::Limit,"StrategyExecutor must create a Limit order");
     Assert(order.quantity == environment.orderQuantity,"Order quantity must match StrategyExecutor configuration");
     Assert(order.price == Price { 60001 },"Buy order must use best ask price");
-    Assert(order.status == trading::OrderStatus::New,"Newly submitted order must have New status");
+    Assert(order.status == OrderStatus::New,"Newly submitted order must have New status");
 }

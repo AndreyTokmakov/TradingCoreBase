@@ -51,15 +51,16 @@ namespace trading::market_data
     {
     }
 
-    bool BookBuilder::applySnapshot(const SequenceNumber sequence,
-                                    const OrderBook::Levels& bids,
-                                    const OrderBook::Levels& asks,
-                                    const Timestamp exchangeTimestamp) const
+    bool BookBuilder::applySnapshot(const Snapshot& snapshot) const
     {
-        orderBook.replace(sequence, bids, asks);
+        if (snapshot.instrument != instrument)
+            return false;
 
-        publishMarketEvent(sequence, exchangeTimestamp);
+        orderBook.replace(snapshot.sequence, snapshot.bids, snapshot.asks);
+        if (!orderBook.isValid())
+            return false;
 
+        publishMarketEvent(snapshot.sequence,snapshot.exchangeTimestamp);
         return true;
     }
 

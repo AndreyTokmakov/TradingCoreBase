@@ -14,6 +14,7 @@ Description : Order book state.
 
 #include "model/book_level.hpp"
 #include "model/book_update.hpp"
+#include "model/order_book_levels.hpp"
 #include "price.hpp"
 #include "quantity.hpp"
 
@@ -25,7 +26,7 @@ namespace trading::market_data
     class OrderBook
     {
     public:
-        using Levels = std::map<Price, Quantity>;
+        using Levels = OrderBookLevels;
 
         [[nodiscard]]
         bool isValid() const noexcept;
@@ -49,10 +50,10 @@ namespace trading::market_data
         std::optional<BookLevel> bestAsk() const;
 
         [[nodiscard]]
-        Quantity bidVolume(const Price price) const noexcept;
+        Quantity bidVolume(Price price) const noexcept;
 
         [[nodiscard]]
-        Quantity askVolume(const Price price) const noexcept;
+        Quantity askVolume(Price price) const noexcept;
 
     private:
         Levels bids;
