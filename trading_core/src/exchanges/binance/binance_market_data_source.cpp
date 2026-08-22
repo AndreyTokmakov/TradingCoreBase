@@ -9,16 +9,28 @@ Description : Binance market data source implementation.
 
 #include "binance_market_data_source.hpp"
 
+#include <utility>
+
 namespace trading::exchanges::binance
 {
+    BinanceMarketDataSource::BinanceMarketDataSource(std::string endpoint) noexcept :
+        endpoint { std::move(endpoint) }
+    {
+    }
+
     void BinanceMarketDataSource::start()
     {
         running = true;
+
+        // TODO: Connect to endpoint.
+        // TODO: Start receiving market data.
     }
 
     void BinanceMarketDataSource::stop()
     {
         running = false;
+
+        // TODO: Close connection.
     }
 
     void BinanceMarketDataSource::setMessageHandler(

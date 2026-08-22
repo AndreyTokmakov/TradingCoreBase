@@ -73,4 +73,16 @@ namespace trading::position
 
         return &it->second;
     }
+
+    const Position& PositionManager::getOrDefault( const InstrumentId instrument) const noexcept
+    {
+        if (const Position* position = find(instrument))
+            return *position;
+
+        /* PositionManager owns all actual positions. For an instrument that has never been traded,
+         * the correct state is a flat position. The empty position is used only for read-only risk
+         * evaluation and is never inserted into the position map. */
+
+        return emptyPosition;
+    }
 }

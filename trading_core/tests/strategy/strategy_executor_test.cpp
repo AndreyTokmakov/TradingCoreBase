@@ -14,23 +14,20 @@ Description : StrategyExecutor unit tests.
 #include "order.hpp"
 #include "execution_gateway.hpp"
 #include "risk_manager.hpp"
-#include "position.hpp"
+#include "position_manager.hpp"
 
 #include <iostream>
 
 #include "imbalance_strategy.hpp"
 
-using trading::ExchangeOrderId;
-using trading::ExecType;
 using trading::InstrumentId;
 using trading::OrderId;
 using trading::OrderStatus;
+using trading::OrderType;
 using trading::Price;
 using trading::Quantity;
 using trading::Side;
-using trading::OrderType;
 
-using trading::execution::ExecutionReport;
 using trading::execution::IExecutionGateway;
 using trading::execution::Order;
 using trading::execution::OrderManager;
@@ -38,14 +35,13 @@ using trading::execution::OrderManager;
 using trading::market_data::MarketEvent;
 
 using trading::position::Position;
+using trading::position::PositionManager;
 
 using trading::risk::IRiskManager;
-using trading::risk::RiskLimits;
-using trading::risk::RiskManager;
 using trading::risk::RiskReason;
 using trading::risk::RiskResult;
+using trading::risk::RiskManager;
 
-using trading::strategy::ImbalanceStrategy;
 using trading::strategy::Signal;
 using trading::strategy::StrategyExecutor;
 using trading::strategy::StrategyExecutionResult;
@@ -133,16 +129,12 @@ namespace
         return event;
     }
 
-
     void testNoneSignalDoesNotCreateOrder()
     {
-        // Input: Signal::None and a valid market event.
-        // Expected: no order is created and gateway is not called.
-
         TestExecutionGateway gateway;
         RiskManager riskManager {};
-        Position position { InstrumentId { 42 } };
-        OrderManager orderManager { gateway, riskManager, position };
+        PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager};
 
         constexpr Quantity orderQuantity { 100'000'000 };
         const StrategyExecutor executor { orderManager, orderQuantity };
@@ -158,13 +150,10 @@ namespace
 
     void testBuySignalCreatesBuyLimitOrder()
     {
-        // Input: Buy signal with best bid 6500 and best ask 6500.001.
-        // Expected: Buy Limit order is created at best ask.
-
         TestExecutionGateway gateway;
         RiskManager riskManager {};
-        Position position { InstrumentId { 42 } };
-        OrderManager orderManager { gateway, riskManager, position };
+        PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager};
 
         constexpr Quantity orderQuantity { 100'000'000 };
         const StrategyExecutor executor { orderManager, orderQuantity };
@@ -193,8 +182,8 @@ namespace
 
         TestExecutionGateway gateway;
         RiskManager riskManager {};
-        Position position { InstrumentId { 42 } };
-        OrderManager orderManager { gateway, riskManager, position };
+        PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager};
 
         constexpr Quantity orderQuantity { 100'000'000 };
         const StrategyExecutor executor { orderManager, orderQuantity };
@@ -223,8 +212,8 @@ namespace
 
         TestExecutionGateway gateway;
         RiskManager riskManager {};
-        Position position { InstrumentId { 42 } };
-        OrderManager orderManager { gateway, riskManager, position };
+        PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager};
 
         constexpr Quantity orderQuantity { 100'000'000 };
         const StrategyExecutor executor { orderManager, orderQuantity };
@@ -246,8 +235,8 @@ namespace
 
         TestExecutionGateway gateway;
         RiskManager riskManager {};
-        Position position { InstrumentId { 42 } };
-        OrderManager orderManager { gateway, riskManager, position };
+        PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager};
 
         constexpr Quantity orderQuantity { 250'000'000 };
         const StrategyExecutor executor { orderManager, orderQuantity };
@@ -268,8 +257,8 @@ namespace
 
         TestExecutionGateway gateway;
         RiskManager riskManager {};
-        Position position { InstrumentId { 777 } };
-        OrderManager orderManager { gateway, riskManager, position };
+        PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager};
 
         constexpr Quantity orderQuantity { 100'000'000 };
         const StrategyExecutor executor { orderManager, orderQuantity };
@@ -290,9 +279,9 @@ namespace
         // Expected: order creation fails and execution gateway is not called.
 
         TestExecutionGateway gateway;
-        RejectingRiskManager riskManager { RiskReason::MaxPositionQuantity };
-        Position position { InstrumentId { 42 } };
-        OrderManager orderManager { gateway, riskManager, position };
+        RejectingRiskManager riskManager {RiskReason::MaxPositionQuantity};
+        PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager};
 
         constexpr Quantity orderQuantity { 100'000'000 };
         const StrategyExecutor executor { orderManager, orderQuantity };
@@ -313,8 +302,9 @@ namespace
 
         TestExecutionGateway gateway;
         RiskManager riskManager {};
-        Position position { InstrumentId { 42 } };
-        OrderManager orderManager { gateway, riskManager, position };
+        PositionManager positionManager;
+
+        OrderManager orderManager {gateway, riskManager, positionManager};
 
         constexpr Quantity orderQuantity { 100'000'000 };
         const StrategyExecutor executor { orderManager, orderQuantity };

@@ -58,7 +58,7 @@ namespace trading::exchanges::binance
     class BinanceMarketDataSource final : public market_data::IMarketDataSource
     {
     public:
-        BinanceMarketDataSource() noexcept = default;
+        explicit BinanceMarketDataSource(std::string endpoint) noexcept;
 
         void start() override;
         void stop() override;
@@ -66,6 +66,7 @@ namespace trading::exchanges::binance
         void setMessageHandler(market_data::IMarketDataMessageHandler& handler) override;
 
     private:
+        std::string endpoint;
         market_data::IMarketDataMessageHandler* messageHandler { nullptr };
         bool running { false };
     };

@@ -138,17 +138,15 @@ namespace
         };
     }
 
-
     void testApplyExecution()
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
-        OrderManager orderManager { gateway, riskManager, position };
 
         TestRecorder recorder;
         PositionManager positionManager { };
-        const ExecutionReportHandler handler {orderManager,positionManager,recorder};
+        OrderManager orderManager { gateway, riskManager, positionManager };
+        ExecutionReportHandler handler {orderManager,positionManager,recorder};
 
         const auto orderId = orderManager.createOrder(OrderRequest {
             .instrument = InstrumentId { 1 },
@@ -168,12 +166,10 @@ namespace
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
-        OrderManager orderManager { gateway, riskManager, position };
-
         TestRecorder recorder;
         PositionManager positionManager { };
-        const ExecutionReportHandler handler {orderManager, positionManager,recorder};
+        OrderManager orderManager { gateway, riskManager, positionManager };
+        ExecutionReportHandler handler {orderManager, positionManager,recorder};
 
         const auto orderId = orderManager.createOrder(OrderRequest {
             .instrument = InstrumentId { 1 },
@@ -194,13 +190,11 @@ namespace
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
-        OrderManager orderManager { gateway, riskManager, position };
-
         TestRecorder recorder;
         PositionManager positionManager { };
+        OrderManager orderManager { gateway, riskManager, positionManager };
 
-        const ExecutionReportHandler handler {orderManager, positionManager, recorder};
+        ExecutionReportHandler handler {orderManager, positionManager, recorder};
         const auto orderId = orderManager.createOrder(OrderRequest {
             .instrument = InstrumentId { 1 },
             .side = Side::Buy,
@@ -237,13 +231,11 @@ namespace
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
-        OrderManager orderManager { gateway, riskManager, position };
-
         TestRecorder recorder;
         PositionManager positionManager { };
+        OrderManager orderManager { gateway, riskManager, positionManager };
 
-        const ExecutionReportHandler handler {orderManager,positionManager,recorder};
+        ExecutionReportHandler handler {orderManager,positionManager,recorder};
         const auto orderId = orderManager.createOrder(OrderRequest {
             .instrument = InstrumentId { 1 },
             .side = Side::Buy,
@@ -268,14 +260,13 @@ namespace
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
-        OrderManager orderManager { gateway, riskManager, position };
 
         TestRecorder recorder;
         PositionManager positionManager { };
+        OrderManager orderManager { gateway, riskManager, positionManager };
 
         constexpr OrderId unknownOrderId = OrderId { 42 };
-        const ExecutionReportHandler handler { orderManager,positionManager,recorder};
+        ExecutionReportHandler handler { orderManager,positionManager,recorder};
         const ExecutionReport report = createExecutionReport(unknownOrderId);
         const bool applied = handler.onExecutionReport(report);
 
@@ -285,6 +276,7 @@ namespace
         Assert(recorder.executionReportRecordCount() == 1,"execution report must still be recorded");
         Assert(resPosition == nullptr, "Position for unknown order execution must not exist");
     }
+
 }
 
 

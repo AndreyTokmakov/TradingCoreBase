@@ -69,9 +69,10 @@ namespace trading::exchanges::binance
         using SendHandler   = std::function<void(const execution::Order&)>;
         using CancelHandler = std::function<void(OrderId)>;
 
-        BinanceExecutionGateway() = default;
+        explicit BinanceExecutionGateway(std::string endpoint) noexcept;
 
-        BinanceExecutionGateway(SendHandler sendHandler,
+        BinanceExecutionGateway(std::string endpoint,
+                                SendHandler sendHandler,
                                 CancelHandler cancelHandler) noexcept;
 
         void setSendHandler(SendHandler sendHandler) noexcept;
@@ -83,6 +84,7 @@ namespace trading::exchanges::binance
         void cancel(OrderId orderId) override;
 
     private:
+        std::string endpoint;
         SendHandler sendHandler;
         CancelHandler cancelHandler;
     };

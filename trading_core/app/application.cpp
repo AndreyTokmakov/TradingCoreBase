@@ -47,8 +47,9 @@ Description : application.cpp
 
 namespace
 {
-    using trading::config::Error;
     using trading::config::Config;
+    using trading::config::Error;
+    using trading::config::ExchangeConfig;
     using trading::config::JsonConfigLoader;
 
     [[nodiscard]]
@@ -58,6 +59,21 @@ namespace
             return *result;
         throw std::runtime_error {"Failed to load configuration: " +configPath.string()};
     }
+
+    [[nodiscard]]
+    const ExchangeConfig& findExchange(const Config& config,
+                                       const std::string_view name)
+    {
+        for (const ExchangeConfig& exchange : config.exchanges)
+        {
+            if (exchange.name == name)
+                return exchange;
+        }
+
+        throw std::runtime_error {
+            "Exchange configuration not found: " + std::string { name }
+        };
+    }
 }
 
 namespace trading::app
@@ -66,20 +82,40 @@ namespace trading::app
         config { loadConfig(configPath) },
         orderBook {},
         recorder {},
-        position { config.instrument },
+        positionManager {},
         riskManager { config.riskLimits },
         strategy {
             config.strategy.thresholdNumerator,
             config.strategy.thresholdDenominator
         },
-        binanceExecutionGateway {},
-        orderManager { binanceExecutionGateway, riskManager, position },
-        strategyExecutor { orderManager, Quantity { 100'000'000 } },
-        marketEventHandler { strategy, strategyExecutor, recorder },
-        bookBuilder { InstrumentId { 1 }, orderBook, marketEventHandler },
+        binanceExecutionGateway {
+            findExchange(config, "binance").executionEndpoint
+        },
+        orderManager {
+            binanceExecutionGateway, riskManager, positionManager
+        },
+        strategyExecutor {
+            orderManager, config.strategy.orderQuantity
+        },
+        executionReportHandler {
+            orderManager, positionManager, recorder
+        },
+        executionReportSource {
+            findExchange(config, "binance").executionEndpoint
+        },
+        marketEventHandler {
+            strategy, strategyExecutor, recorder
+        },
+        bookBuilder {
+            config.instrument, orderBook, marketEventHandler
+        },
         marketDataParser {},
-        marketDataMessageHandler { marketDataParser, bookBuilder },
-        marketDataSource {}
+        marketDataMessageHandler {
+            marketDataParser, bookBuilder
+        },
+        marketDataSource {
+            findExchange(config, "binance").marketDataEndpoint
+        }
     {
         configureMarketData();
     }
@@ -94,13 +130,20 @@ namespace trading::app
         marketDataSource.setMessageHandler(marketDataMessageHandler);
     }
 
+    void Application::configureExecutionReports()
+    {
+        executionReportSource.setExecutionReportHandler(executionReportHandler);
+    }
+
     void Application::start()
     {
         if (running)
             return;
 
         running = true;
+
         marketDataSource.start();
+        executionReportSource.start();
     }
 
     void Application::stop()
@@ -108,7 +151,9 @@ namespace trading::app
         if (!running)
             return;
 
+        executionReportSource.stop();
         marketDataSource.stop();
+
         running = false;
     }
 }

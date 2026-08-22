@@ -102,6 +102,7 @@ add_executable(${PROJECT_NAME}
         ${EXECUTION}/execution_report.hpp
         ${EXECUTION}/order_manager.hpp
         ${EXECUTION}/order_manager.cpp
+        ${EXECUTION}/execution_report_source.hpp
         ${EXECUTION}/execution_report_handler.cpp
         ${EXECUTION}/execution_report_handler.hpp
 
@@ -111,6 +112,8 @@ add_executable(${PROJECT_NAME}
         ${BINANCE}/binance_market_data_parser.hpp
         ${BINANCE}/binance_execution_gateway.hpp
         ${BINANCE}/binance_execution_gateway.cpp
+        ${BINANCE}/binance_execution_report_source.hpp
+        ${BINANCE}/binance_execution_report_source.cpp
 
         ${POSITION}/position.hpp
         ${POSITION}/position.cpp

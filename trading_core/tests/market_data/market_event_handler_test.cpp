@@ -17,7 +17,6 @@ Description : Market event handler tests.
 
 #include <iostream>
 
-using trading::ExchangeOrderId;
 using trading::InstrumentId;
 using trading::OrderId;
 using trading::Price;
@@ -44,7 +43,6 @@ using trading::risk::RiskResult;
 using trading::strategy::IStrategy;
 using trading::strategy::Signal;
 using trading::strategy::StrategyExecutor;
-using trading::strategy::StrategyExecutionResult;
 
 namespace
 {
@@ -181,7 +179,6 @@ namespace
         RiskReason reason;
     };
 
-
     void testMarketEventIsRecorded()
     {
         // Input: one market event.
@@ -189,8 +186,8 @@ namespace
 
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { INSTRUMENT };
-        OrderManager orderManager { gateway, riskManager, position };
+        trading::position::PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager };
 
         TestStrategy strategy { Signal::None };
         TestRecorder recorder;
@@ -214,8 +211,8 @@ namespace
 
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { INSTRUMENT };
-        OrderManager orderManager { gateway, riskManager, position };
+        trading::position::PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager };
 
         TestStrategy strategy { Signal::Buy };
         TestRecorder recorder;
@@ -242,8 +239,8 @@ namespace
         TestStrategy strategy { Signal::Buy };
         TestRecorder recorder;
 
-        Position position { INSTRUMENT };
-        OrderManager orderManager { gateway, riskManager, position };
+        trading::position::PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager };
 
         StrategyExecutor executor { orderManager, ORDER_QUANTITY };
         MarketEventHandler handler { strategy, executor, recorder };
@@ -270,8 +267,8 @@ namespace
 
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { INSTRUMENT };
-        OrderManager orderManager { gateway, riskManager, position };
+        trading::position::PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager };
 
         TestStrategy strategy { Signal::Sell };
         TestRecorder recorder;
@@ -301,8 +298,8 @@ namespace
 
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { INSTRUMENT };
-        OrderManager orderManager { gateway, riskManager, position };
+        trading::position::PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager };
 
         TestStrategy strategy { Signal::None };
         TestRecorder recorder;
@@ -331,8 +328,8 @@ namespace
             RiskReason::MaxPositionQuantity
         };
 
-        Position position { INSTRUMENT };
-        OrderManager orderManager { gateway, riskManager, position };
+        trading::position::PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager };
 
         TestStrategy strategy { Signal::Buy };
         TestRecorder recorder;
@@ -358,8 +355,8 @@ namespace
 
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { INSTRUMENT };
-        OrderManager orderManager { gateway, riskManager, position };
+        trading::position::PositionManager positionManager;
+        OrderManager orderManager {gateway, riskManager, positionManager };
 
         TestStrategy strategy { Signal::Buy };
         TestRecorder recorder;

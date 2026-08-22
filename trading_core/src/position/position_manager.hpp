@@ -76,8 +76,12 @@ namespace trading::position
         [[nodiscard]]
         const Position* find(InstrumentId instrument) const noexcept;
 
+        [[nodiscard]]
+        const Position& getOrDefault(InstrumentId instrument) const noexcept;
+
     private:
         std::map<InstrumentId, Position> positions;
+        Position emptyPosition {};
     };
 }
 

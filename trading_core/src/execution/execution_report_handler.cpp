@@ -43,11 +43,13 @@ namespace trading::execution
     {
     }
 
-    bool ExecutionReportHandler::onExecutionReport(const ExecutionReport& report) const
+    bool ExecutionReportHandler::onExecutionReport(const ExecutionReport& report)
     {
         recorder.record(report);
         if (!orderManager.applyExecution(report))
             return false;
-        return positionManager.applyExecution(report);
+        if (report.execType == ExecType::Trade && !positionManager.applyExecution(report))
+            return false;
+        return true;
     }
 }

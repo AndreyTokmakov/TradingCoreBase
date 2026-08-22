@@ -249,7 +249,7 @@ Description : order_manager.hpp
 #include "execution_report.hpp"
 #include "order.hpp"
 #include "risk_manager.hpp"
-#include "position.hpp"
+#include "position_manager.hpp"
 
 namespace trading::execution
 {
@@ -266,24 +266,31 @@ namespace trading::execution
     public:
         OrderManager(IExecutionGateway& gateway,
                      risk::IRiskManager& riskManager,
-                     position::Position& position) noexcept;
+                     position::PositionManager& positionManager) noexcept;
 
         [[nodiscard]]
         OrderCreationResult createOrder(const OrderRequest& request);
 
+        /* Applies an execution result to the corresponding tracked Order.
+         * This method updates only Order state. Position state is updated separately
+         * by PositionManager as part of inbound ExecutionReport processing. */
         [[nodiscard]]
         bool applyExecution(const ExecutionReport& report);
 
         [[nodiscard]]
         const Order* find(OrderId orderId) const noexcept;
 
+
+        /* Sends a cancellation request to the execution gateway.
+         * Successful return means only that the order is known locally and the cancellation request
+         * was submitted to the gateway. Actual cancellation is confirmed by a subsequent ExecutionReport. */
         [[nodiscard]]
         bool cancel(OrderId orderId);
 
     private:
         IExecutionGateway& gateway;
         risk::IRiskManager& riskManager;
-        position::Position& position;
+        position::PositionManager& positionManager;
         std::map<OrderId, Order> orders;
         OrderId nextOrderId { 1 };
     };

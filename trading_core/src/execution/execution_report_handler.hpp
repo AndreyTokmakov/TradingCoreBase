@@ -120,13 +120,14 @@ Description : execution_report_handler.hpp
 #define FINANCETECHNOLOGYPROJECTS_EXECUTION_REPORT_HANDLER_HPP
 
 #include "execution_report.hpp"
+#include "execution_report_source.hpp"
 #include "order_manager.hpp"
 #include "position_manager.hpp"
 #include "recorder.hpp"
 
 namespace trading::execution
 {
-    class ExecutionReportHandler final
+    class ExecutionReportHandler final : public IExecutionReportHandler
     {
     public:
         ExecutionReportHandler(OrderManager& orderManager,
@@ -134,7 +135,7 @@ namespace trading::execution
                                recording::IRecorder& recorder) noexcept;
 
         [[nodiscard]]
-        bool onExecutionReport(const ExecutionReport& report) const;
+        bool onExecutionReport(const ExecutionReport& report) override;
 
     private:
         OrderManager& orderManager;

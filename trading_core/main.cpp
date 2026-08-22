@@ -44,6 +44,7 @@ tests/
 
 namespace
 {
+    [[maybe_unused]]
     void runApp(const std::vector<std::string_view>& parameters)
     {
         const std::filesystem::path configPath = parameters.empty() ?  "config.json" : parameters.front();
@@ -61,6 +62,7 @@ namespace
         }
     }
 
+    [[maybe_unused]]
     void runTests(const std::vector<std::string_view>& )
     {
         order_book_test();

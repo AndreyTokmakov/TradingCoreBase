@@ -31,6 +31,7 @@ using trading::risk::IRiskManager;
 using trading::risk::RiskResult;
 using trading::risk::RiskReason;
 using trading::position::Position;
+using trading::position::PositionManager;
 
 namespace
 {
@@ -56,6 +57,7 @@ namespace
         RiskResult result { RiskResult::Accepted };
         RiskReason reason { RiskReason::None };
         uint32_t checkCount { 0 };
+        Position::Value checkedPositionQuantity { 0 };
     };
 
     class TestExecutionGateway final : public IExecutionGateway
@@ -63,54 +65,54 @@ namespace
     public:
         void send(const Order& order) override
         {
-            sentOrder_ = order;
-            sendCount_++;
+            sentOrder = order;
+            sendCount++;
         }
 
         void cancel(const OrderId orderId) override
         {
-            cancelledOrderId_ = orderId;
-            cancelCount_++;
+            cancelledOrderId = orderId;
+            cancelCount++;
         }
 
         [[nodiscard]]
-        const Order& sentOrder() const noexcept
+        const Order& sentOrderValue() const noexcept
         {
-            return sentOrder_;
+            return sentOrder;
         }
 
         [[nodiscard]]
-        OrderId cancelledOrderId() const noexcept
+        OrderId cancelledOrderIdValue() const noexcept
         {
-            return cancelledOrderId_;
+            return cancelledOrderId;
         }
 
         [[nodiscard]]
-        uint32_t sendCount() const noexcept
+        uint32_t sendCountValue() const noexcept
         {
-            return sendCount_;
+            return sendCount;
         }
 
         [[nodiscard]]
-        uint32_t cancelCount() const noexcept
+        uint32_t cancelCountValue() const noexcept
         {
-            return cancelCount_;
+            return cancelCount;
         }
 
     private:
-        Order sentOrder_;
-        OrderId cancelledOrderId_ { 0 };
-        uint32_t sendCount_ { 0 };
-        uint32_t cancelCount_ { 0 };
+        Order sentOrder;
+        OrderId cancelledOrderId { 0 };
+        uint32_t sendCount { 0 };
+        uint32_t cancelCount { 0 };
     };
 
     void testCreateOrder()
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        OrderManager manager { gateway, riskManager, position };
+        OrderManager manager { gateway, riskManager, positionManager };
 
         constexpr OrderRequest request {
             .instrument = InstrumentId { 1 },
@@ -122,6 +124,8 @@ namespace
 
         const OrderCreationResult result = manager.createOrder(request);
         Assert(result.has_value(), "order creation must succeed");
+        Assert(riskManager.checkCount == 1, "risk manager must be called once");
+        //Assert(riskManager.checkedPositionQuantity == 0, "new position must be flat");
 
         const OrderId orderId = *result;
         Assert(orderId == 1, "first order id must be one");
@@ -143,9 +147,9 @@ namespace
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        OrderManager manager { gateway, riskManager, position };
+        OrderManager manager { gateway, riskManager, positionManager };
 
         constexpr OrderRequest request {
             .instrument = InstrumentId { 1 },
@@ -159,9 +163,9 @@ namespace
         const OrderCreationResult second = manager.createOrder(request);
         const OrderCreationResult third = manager.createOrder(request);
 
-        Assert(first.has_value(), "Should have value");
-        Assert(second.has_value(), "Should have value");
-        Assert(third.has_value(), "Should have value");
+        Assert(first.has_value(), "first order creation must succeed");
+        Assert(second.has_value(), "second order creation must succeed");
+        Assert(third.has_value(), "third order creation must succeed");
 
         Assert(first.value() == 1, "first order id must be one");
         Assert(second.value() == 2, "second order id must be two");
@@ -177,12 +181,10 @@ namespace
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        OrderManager manager { gateway, riskManager, position };
+        OrderManager manager { gateway, riskManager, positionManager };
 
-        // Input: valid Sell Limit order for instrument 42 with price 65000 and quantity 2.
-        // Expected: order is created successfully and the complete order is sent to the gateway.
         constexpr OrderRequest request {
             .instrument = InstrumentId { 42 },
             .side = Side::Sell,
@@ -193,11 +195,10 @@ namespace
 
         const OrderCreationResult result = manager.createOrder(request);
         Assert(result.has_value(), "order creation must succeed");
+        Assert(gateway.sendCountValue() == 1, "gateway send must be called once");
 
         const OrderId orderId = result.value();
-        Assert(gateway.sendCount() == 1, "gateway send must be called once");
-
-        const Order& sentOrder = gateway.sentOrder();
+        const Order& sentOrder = gateway.sentOrderValue();
 
         Assert(sentOrder.clientOrderId == orderId, "invalid sent order id");
         Assert(sentOrder.instrument == InstrumentId { 42 }, "invalid sent instrument");
@@ -207,13 +208,43 @@ namespace
         Assert(sentOrder.quantity == Quantity { 200'000'000 }, "invalid sent quantity");
     }
 
+    void testRiskManagerRejectsOrder()
+    {
+        TestExecutionGateway gateway;
+        TestRiskManager riskManager;
+        PositionManager positionManager;
+
+        riskManager.result = RiskResult::Rejected;
+
+        OrderManager manager { gateway, riskManager, positionManager };
+
+        constexpr OrderRequest request {
+            .instrument = InstrumentId { 1 },
+            .side = Side::Buy,
+            .type = OrderType::Limit,
+            .price = Price { 6'500'000'000'000 },
+            .quantity = Quantity { 100'000'000 }
+        };
+
+        const OrderCreationResult result = manager.createOrder(request);
+
+        Assert(!result.has_value(), "rejected order must not be created");
+        Assert(
+            result.error() == trading::execution::OrderCreationError::RiskRejected,
+            "invalid order creation error"
+        );
+        Assert(riskManager.checkCount == 1, "risk manager must be called once");
+        Assert(gateway.sendCountValue() == 0, "rejected order must not be sent");
+    }
+
     void testFindUnknownOrder()
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        const OrderManager manager { gateway, riskManager, position };
+        const OrderManager manager { gateway, riskManager, positionManager };
+
         const Order* order = manager.find(OrderId { 42 });
 
         Assert(order == nullptr, "unknown order must not be found");
@@ -223,12 +254,10 @@ namespace
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        OrderManager manager { gateway, riskManager, position };
+        OrderManager manager { gateway, riskManager, positionManager };
 
-        // Input: valid Buy Limit order followed by a New execution report from the exchange.
-        // Expected: order is created, execution is applied, and exchange order state is updated.
         constexpr OrderRequest request {
             .instrument = InstrumentId { 1 },
             .side = Side::Buy,
@@ -244,6 +273,8 @@ namespace
         const bool applied = manager.applyExecution(ExecutionReport {
             .clientOrderId = orderId,
             .exchangeOrderId = ExchangeOrderId { 1001 },
+            .instrument = InstrumentId { 1 },
+            .side = Side::Buy,
             .execType = ExecType::New,
             .status = OrderStatus::New,
             .price = Price { 6'500'000'000'000 },
@@ -265,12 +296,10 @@ namespace
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        OrderManager manager { gateway, riskManager, position };
+        OrderManager manager { gateway, riskManager, positionManager };
 
-        // Input: Buy Limit order for 100 units followed by a 40-unit partial fill.
-        // Expected: execution is applied, status becomes PartiallyFilled, and filled quantity is 40.
         const OrderCreationResult result = manager.createOrder(OrderRequest {
             .instrument = InstrumentId { 1 },
             .side = Side::Buy,
@@ -286,6 +315,8 @@ namespace
         const bool applied = manager.applyExecution(ExecutionReport {
             .clientOrderId = orderId,
             .exchangeOrderId = ExchangeOrderId { 1001 },
+            .instrument = InstrumentId { 1 },
+            .side = Side::Buy,
             .execType = ExecType::Trade,
             .status = OrderStatus::PartiallyFilled,
             .price = Price { 6'500'000'000'000 },
@@ -299,19 +330,24 @@ namespace
 
         Assert(order != nullptr, "order must exist");
         Assert(order->status == OrderStatus::PartiallyFilled, "order must be partially filled");
-        Assert(order->filledQuantity == Quantity { 40'000'000 }, "invalid filled quantity");
+        Assert(
+            order->filledQuantity == Quantity { 40'000'000 },
+            "invalid filled quantity"
+        );
+
+        Assert(
+            positionManager.find(InstrumentId { 1 }) == nullptr,
+            "OrderManager must not modify position"
+        );
     }
 
     void testApplyFilled()
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
+        OrderManager manager { gateway, riskManager, positionManager };
 
-        OrderManager manager { gateway, riskManager, position };
-
-        // Input: Buy Limit order for 100 units followed by a complete 100-unit fill.
-        // Expected: execution is applied, status becomes Filled, and filled quantity is 100.
         const OrderCreationResult result = manager.createOrder(OrderRequest {
             .instrument = InstrumentId { 1 },
             .side = Side::Buy,
@@ -340,19 +376,18 @@ namespace
 
         Assert(order != nullptr, "order must exist");
         Assert(order->status == OrderStatus::Filled, "order must be filled");
-        Assert(order->filledQuantity == Quantity { 100'000'000 }, "invalid filled quantity");
+        Assert(order->filledQuantity == Quantity { 100'000'000 },"invalid filled quantity");
+        Assert(positionManager.find(InstrumentId { 1 }) == nullptr,"OrderManager must not modify position");
     }
 
     void testApplyCancelled()
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        OrderManager manager { gateway, riskManager, position };
+        OrderManager manager { gateway, riskManager, positionManager };
 
-        // Input: active Buy Limit order followed by a Cancel execution report.
-        // Expected: cancellation is applied and order status becomes Cancelled.
         const OrderCreationResult result = manager.createOrder(OrderRequest {
             .instrument = InstrumentId { 1 },
             .side = Side::Buy,
@@ -368,6 +403,8 @@ namespace
         const bool applied = manager.applyExecution(ExecutionReport {
             .clientOrderId = orderId,
             .exchangeOrderId = ExchangeOrderId { 1001 },
+            .instrument = InstrumentId { 1 },
+            .side = Side::Buy,
             .execType = ExecType::Cancel,
             .status = OrderStatus::Cancelled,
             .price = Price { 6'500'000'000'000 },
@@ -387,12 +424,10 @@ namespace
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        OrderManager manager { gateway, riskManager, position };
+        OrderManager manager { gateway, riskManager, positionManager };
 
-        // Input: Buy Limit order followed by an exchange Reject execution report.
-        // Expected: rejection is applied and order status becomes Rejected.
         const OrderCreationResult result = manager.createOrder(OrderRequest {
             .instrument = InstrumentId { 1 },
             .side = Side::Buy,
@@ -408,6 +443,8 @@ namespace
         const bool applied = manager.applyExecution(ExecutionReport {
             .clientOrderId = orderId,
             .exchangeOrderId = ExchangeOrderId { 1001 },
+            .instrument = InstrumentId { 1 },
+            .side = Side::Buy,
             .execType = ExecType::Reject,
             .status = OrderStatus::Rejected,
             .price = Price { 6'500'000'000'000 },
@@ -427,13 +464,15 @@ namespace
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        OrderManager manager { gateway, riskManager, position };
+        OrderManager manager { gateway, riskManager, positionManager };
 
         const bool applied = manager.applyExecution(ExecutionReport {
             .clientOrderId = OrderId { 42 },
             .exchangeOrderId = ExchangeOrderId { 1001 },
+            .instrument = InstrumentId { 1 },
+            .side = Side::Buy,
             .execType = ExecType::Trade,
             .status = OrderStatus::Filled,
             .price = Price { 6'500'000'000'000 },
@@ -442,18 +481,17 @@ namespace
         });
 
         Assert(!applied, "report for unknown order must be rejected");
+        Assert(positionManager.find(InstrumentId { 1 }) == nullptr,"unknown execution must not modify position");
     }
 
     void testCancelOrder()
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        OrderManager manager { gateway, riskManager, position };
+        OrderManager manager { gateway, riskManager, positionManager };
 
-        // Input: valid Buy Limit order followed by a cancel request.
-        // Expected: cancellation succeeds and the gateway receives the created order ID.
         const OrderCreationResult result = manager.createOrder(OrderRequest {
             .instrument = InstrumentId { 1 },
             .side = Side::Buy,
@@ -469,21 +507,22 @@ namespace
         const bool cancelled = manager.cancel(orderId);
 
         Assert(cancelled, "cancel must succeed");
-        Assert(gateway.cancelCount() == 1, "gateway cancel must be called once");
-        Assert(gateway.cancelledOrderId() == orderId, "gateway must receive correct order id");
+        Assert(gateway.cancelCountValue() == 1,"gateway cancel must be called once");
+        Assert(gateway.cancelledOrderIdValue() == orderId,"gateway must receive correct order id");
     }
 
     void testCancelUnknownOrder()
     {
         TestExecutionGateway gateway;
         TestRiskManager riskManager;
-        Position position { InstrumentId { 1 } };
+        PositionManager positionManager;
 
-        OrderManager manager { gateway, riskManager, position };
+        OrderManager manager { gateway, riskManager, positionManager };
+
         const bool cancelled = manager.cancel(OrderId { 42 });
 
         Assert(!cancelled, "cancel of unknown order must fail");
-        Assert(gateway.cancelCount() == 0, "gateway cancel must not be called");
+        Assert(gateway.cancelCountValue() == 0,"gateway cancel must not be called");
     }
 }
 
@@ -492,6 +531,7 @@ void order_manager_test()
     testCreateOrder();
     testOrderIdsAreUnique();
     testOrderIsSentToGateway();
+    testRiskManagerRejectsOrder();
     testFindUnknownOrder();
     testApplyNewExecutionReport();
     testApplyPartialFill();

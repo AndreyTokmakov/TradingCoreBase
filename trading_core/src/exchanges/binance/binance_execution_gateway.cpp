@@ -9,12 +9,21 @@ Description : Binance execution gateway implementation.
 
 #include "binance_execution_gateway.hpp"
 
+#include <utility>
+
 namespace trading::exchanges::binance
 {
-    BinanceExecutionGateway::BinanceExecutionGateway(SendHandler sendHandler,
+    BinanceExecutionGateway::BinanceExecutionGateway(std::string endpoint) noexcept :
+        endpoint { std::move(endpoint) }
+    {
+    }
+
+    BinanceExecutionGateway::BinanceExecutionGateway(std::string endpoint,
+                                                     SendHandler sendHandler,
                                                      CancelHandler cancelHandler) noexcept :
-                                                     sendHandler { std::move(sendHandler) },
-                                                     cancelHandler { std::move(cancelHandler) }
+        endpoint { std::move(endpoint) },
+        sendHandler { std::move(sendHandler) },
+        cancelHandler { std::move(cancelHandler) }
     {
     }
 

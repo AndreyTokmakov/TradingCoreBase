@@ -44,10 +44,10 @@ namespace trading::execution
 {
     OrderManager::OrderManager(IExecutionGateway& gateway,
                                risk::IRiskManager& riskManager,
-                               position::Position& position) noexcept:
+                               position::PositionManager& positionManager) noexcept:
         gateway { gateway },
         riskManager { riskManager },
-        position { position }
+        positionManager { positionManager }
     {
     }
 
@@ -62,6 +62,7 @@ namespace trading::execution
             return std::unexpected(OrderCreationError::InvalidRequest);
         }
 
+        const position::Position& position = positionManager.getOrDefault(request.instrument);
         const risk::RiskResult riskResult = riskManager.checkOrder(request, position);
 
         if (riskResult != risk::RiskResult::Accepted)
@@ -103,8 +104,12 @@ namespace trading::execution
         order.status = report.status;
         order.filledQuantity = report.filledQuantity;
 
+
+        // ????????????/
+        /*
         if (report.execType == ExecType::Trade)
             position.applyTrade(report.side, report.price, report.quantity);
+        */
 
         return true;
     }

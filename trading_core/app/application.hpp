@@ -58,14 +58,22 @@ Description : application.hpp
 #define FINANCETECHNOLOGYPROJECTS_APPLICATION_HPP
 
 #include "config.hpp"
+
+#include "binance_execution_gateway.hpp"
+#include "binance_execution_report_source.hpp"
 #include "binance_market_data_parser.hpp"
 #include "binance_market_data_source.hpp"
-#include "binance_execution_gateway.hpp"
+
 #include "book_builder.hpp"
+#include "execution_report_handler.hpp"
 #include "imbalance_strategy.hpp"
 #include "market_data_message_handler.hpp"
 #include "market_event_handler.hpp"
 #include "order_book.hpp"
+#include "order_manager.hpp"
+#include "position_manager.hpp"
+#include "risk_manager.hpp"
+#include "strategy_executor.hpp"
 #include "trade_recorder.hpp"
 
 namespace trading::app
@@ -86,13 +94,15 @@ namespace trading::app
         void stop();
 
     private:
-        config::Config config;
 
         void configureMarketData();
+        void configureExecutionReports();
+
+        config::Config config;
 
         market_data::OrderBook orderBook;
         recording::TradeRecorder recorder;
-        position::Position position;
+        position::PositionManager positionManager;
         risk::RiskManager riskManager;
 
         strategy::ImbalanceStrategy strategy;
@@ -100,6 +110,9 @@ namespace trading::app
         exchanges::binance::BinanceExecutionGateway binanceExecutionGateway;
         execution::OrderManager orderManager;
         strategy::StrategyExecutor strategyExecutor;
+
+        execution::ExecutionReportHandler executionReportHandler;
+        exchanges::binance::BinanceExecutionReportSource executionReportSource;
 
         market_data::MarketEventHandler marketEventHandler;
         market_data::BookBuilder bookBuilder;
