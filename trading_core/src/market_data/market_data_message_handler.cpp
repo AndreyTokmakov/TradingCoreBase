@@ -47,10 +47,11 @@ namespace trading::market_data
     {
     }
 
-    void MarketDataMessageHandler::onMessage(std::string_view message)
+    void MarketDataMessageHandler::onMessage(const std::string_view message)
     {
-        const ParseResult result = parser.parse(message, bookUpdates);
+        bookUpdates.clear();
 
+        const ParseResult result = parser.parse(message, bookUpdates);
         if (result != ParseResult::Success)
             return;
         for (const auto& update : bookUpdates)
