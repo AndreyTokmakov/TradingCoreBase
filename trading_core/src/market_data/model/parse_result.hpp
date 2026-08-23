@@ -59,8 +59,9 @@ namespace trading::market_data
     enum class ParseResult
     {
         Success,
+        EmptyMessage,
         InvalidMessage,
-        InvalidJson,
+        InvalidSide,
         UnsupportedMessage,
         MissingField,
         InvalidField,
