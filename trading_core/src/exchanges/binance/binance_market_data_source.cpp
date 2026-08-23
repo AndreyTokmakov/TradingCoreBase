@@ -33,8 +33,7 @@ namespace trading::exchanges::binance
         // TODO: Close connection.
     }
 
-    void BinanceMarketDataSource::setMessageHandler(
-        market_data::IMarketDataMessageHandler& handler)
+    void BinanceMarketDataSource::setMessageHandler(market_data::IMarketDataMessageHandler& handler)
     {
         messageHandler = &handler;
     }
