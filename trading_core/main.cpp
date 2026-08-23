@@ -79,6 +79,7 @@ namespace
         imbalance_strategy_test();
         strategy_executor_test();
         json_config_loader_test();
+
     }
 
     [[maybe_unused]]

@@ -42,8 +42,10 @@ namespace
         };
 
         const bool applied = environment.bookBuilder.applySnapshot(snapshot);
+
         Assert(applied,"Initial order book snapshot must be applied");
-        Assert(environment.orderBook.isValid(),"OrderBook must be valid after snapshot");
+        Assert(environment.orderBook.isValid(), "OrderBook must be valid after snapshot");
+        Assert(environment.recorder.marketEventCount() == 0, "Snapshot must not produce MarketEvent");
     }
 }
 
@@ -61,13 +63,16 @@ void trading_integration_test()
 
     const TradingTestEnvironment environment { marketDataSource, marketDataParser, executionGateway, config };
     applyInitialSnapshot(environment);
-    marketDataSource->addTestMarketData({"1,1,1640995200000,Buy,98765,100,1000"});
 
+    Assert(environment.recorder.marketEventCount() == 0, "No MarketEvent must exist after snapshot");
+    Assert(executionGateway->orderCount() == 0, "No order must be submitted after snapshot");
+
+    marketDataSource->addTestMarketData({"1,1,1640995200000,Buy,98765,100,1000"});
     marketDataSource->start();
 
-    Assert(environment.recorder.marketEventCount() == 2,"Two MarketEvents must be produced");
-    Assert(executionGateway->hasOrder(),"Strategy must eventually send an order to execution gateway");
-    Assert(executionGateway->orderCount() == 2,"Two orders must be submitted");
+    Assert(environment.recorder.marketEventCount() == 1, "One MarketEvent must be produced");
+    Assert(executionGateway->hasOrder(), "Strategy must eventually send an order to execution gateway");
+    Assert(executionGateway->orderCount() == 1, "One order must be submitted");
 
     const trading::execution::Order& order = executionGateway->lastOrder();
 
@@ -75,7 +80,7 @@ void trading_integration_test()
     //   - почему OrderType::Limit
     //   - почему Price  60001
 
-    Assert(order.clientOrderId == trading::OrderId { 2 },"Last order must have client order ID 4");
+    Assert(order.clientOrderId == trading::OrderId { 1 },"Last order must have client order ID 1");
     Assert(order.instrument == environment.instrument,"Order instrument must match configured instrument");
     Assert(order.side == Side::Buy,"Strong bid imbalance must produce Buy order");
     Assert(order.type == OrderType::Limit,"StrategyExecutor must create a Limit order");
@@ -84,7 +89,5 @@ void trading_integration_test()
     Assert(order.status == OrderStatus::New,"Newly submitted order must have New status");
 
     const auto& recorder = environment.recorder;
-    Assert(recorder.marketEventCount() == 2, "Two MarketEvents must be produced");
-
-    Assert(false, "Stop");
+    Assert(recorder.marketEventCount() == 1, "One MarketEvents must be recorded");
 }

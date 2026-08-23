@@ -57,11 +57,7 @@ namespace trading::market_data
             return false;
 
         orderBook.replace(snapshot.sequence, snapshot.bids, snapshot.asks);
-        if (!orderBook.isValid())
-            return false;
-
-        publishMarketEvent(snapshot.sequence,snapshot.exchangeTimestamp);
-        return true;
+        return orderBook.isValid();
     }
 
     void BookBuilder::onBookUpdate(const BookUpdate& update)
