@@ -28,6 +28,9 @@ namespace trading::testing
         orderManager {
             *executionGateway, riskManager, positionManager
         },
+        executionReportHandler {
+            orderManager, positionManager, recorder
+        },
         strategy {
             configuration.thresholdNumerator,
             configuration.thresholdDenominator
@@ -53,4 +56,16 @@ namespace trading::testing
     {
         marketDataSource->setMessageHandler(messageHandler);
     }
+
+    execution::OrderCreationResult
+    TradingTestEnvironment::createOrder(const execution::OrderRequest& request)
+    {
+        return orderManager.createOrder(request);
+    }
+
+    const execution::Order *TradingTestEnvironment::findOrder(const OrderId orderId) const noexcept
+    {
+        return orderManager.find(orderId);
+    }
+
 }

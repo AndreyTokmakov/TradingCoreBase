@@ -158,6 +158,7 @@ add_executable(${PROJECT_NAME}
         ${TESTS}/strategy/strategy_executor_test.cpp
         ${TESTS}/config/json_config_loader_test.cpp
         ${TESTS}/integration/trading_integration_test.cpp
+        ${TESTS}/integration/trading_inbound_integration_test.cpp
         ${TESTS}/test_support/test_market_data_parser.hpp
         ${TESTS}/test_support/test_market_data_parser.cpp
         ${TESTS}/test_support/test_market_data_source.hpp

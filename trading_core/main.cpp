@@ -29,7 +29,9 @@ void position_manager_test();
 void imbalance_strategy_test();
 void strategy_executor_test();
 void json_config_loader_test();
+
 void trading_integration_test();
+void trading_inbound_integration_test();
 
 // TODO:
 //   Metrics
@@ -85,11 +87,8 @@ namespace
     [[maybe_unused]]
     void runIntegrationTests(const std::vector<std::string_view>&)
     {
-        // TODO:
-        //  - сделать generic часть - композицию всех модулей
-        //  - так что бы Inject-ить туда только Exchange специфичные Mock-b
-
-        trading_integration_test();
+        // trading_integration_test();
+        trading_inbound_integration_test();
     }
 }
 

@@ -12,6 +12,7 @@ Description : trading_test_environment.hpp
 
 #include "trading_test_configuration.hpp"
 #include "book_builder.hpp"
+#include "execution_report_handler.hpp"
 #include "market_data_message_handler.hpp"
 #include "market_event_handler.hpp"
 #include "market_data_source.hpp"
@@ -29,6 +30,11 @@ namespace trading::testing
 {
     class TradingTestEnvironment final
     {
+    public:
+        execution::OrderCreationResult createOrder(const execution::OrderRequest& request);
+
+        const execution::Order *findOrder(OrderId orderId) const noexcept;
+
     public:
         TradingTestEnvironment(const std::shared_ptr<market_data::IMarketDataSource>& testMarketDataSource,
                                const std::shared_ptr<market_data::IMarketDataParser>& testMarketDataParser,
@@ -51,6 +57,7 @@ namespace trading::testing
         market_data::OrderBook orderBook;
 
         execution::OrderManager orderManager;
+        execution::ExecutionReportHandler executionReportHandler;
 
         strategy::ImbalanceStrategy strategy;
         strategy::StrategyExecutor strategyExecutor;
