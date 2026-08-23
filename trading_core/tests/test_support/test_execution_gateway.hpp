@@ -1,5 +1,5 @@
 /**============================================================================
-Name        : mock_execution_gateway.сpp
+Name        : test_execution_gateway.сpp
 Created on  : 22.08.2026
 Author      : Andrei Tokmakov
 Version     : 1.0
@@ -7,8 +7,8 @@ Copyright   : Your copyright notice
 Description : mock_execution_gateway.сpp
 ============================================================================**/
 
-#ifndef FINANCETECHNOLOGYPROJECTS_MOCK_EXECUTION_GATEWAY_HPP
-#define FINANCETECHNOLOGYPROJECTS_MOCK_EXECUTION_GATEWAY_HPP
+#ifndef FINANCETECHNOLOGYPROJECTS_TEST_EXECUTION_GATEWAY_HPP
+#define FINANCETECHNOLOGYPROJECTS_TEST_EXECUTION_GATEWAY_HPP
 
 #include "execution_gateway.hpp"
 
@@ -16,7 +16,7 @@ Description : mock_execution_gateway.сpp
 
 namespace trading::testing
 {
-    class MockExecutionGateway final : public execution::IExecutionGateway
+    class TestExecutionGateway final : public execution::IExecutionGateway
     {
     public:
         void send(const execution::Order& order) override
@@ -71,4 +71,4 @@ namespace trading::testing
     };
 }
 
-#endif //FINANCETECHNOLOGYPROJECTS_MOCK_EXECUTION_GATEWAY_HPP
+#endif //FINANCETECHNOLOGYPROJECTS_TEST_EXECUTION_GATEWAY_HPP

@@ -19,17 +19,12 @@ namespace trading::testing
     class TestMarketDataParser final : public market_data::IMarketDataParser
     {
     public:
-        void addMessage(market_data::BookUpdates updates);
-
-        void clear() noexcept;
-
         [[nodiscard]]
         market_data::ParseResult parse(std::string_view message,
                                        market_data::BookUpdates& bookUpdates) const override;
-
     private:
-        std::vector<market_data::BookUpdates> messages;
-        mutable std::size_t messageIndex { 0 };
+        static market_data::ParseResult parseBookUpdate(std::string_view data,
+                                                        market_data::BookUpdate& bookUpdate);
     };
 }
 

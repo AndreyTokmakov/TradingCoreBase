@@ -92,6 +92,9 @@ namespace
     }
 }
 
+// TODO:
+//  - Нужно ли при применении Shanpshot-а вообще пробовать формировать MarketEvent ??
+
 int main([[maybe_unused]] const int argc,
          [[maybe_unused]] char** argv)
 {

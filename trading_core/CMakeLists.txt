@@ -160,7 +160,9 @@ add_executable(${PROJECT_NAME}
         ${TESTS}/integration/trading_integration_test.cpp
         ${TESTS}/test_support/test_market_data_parser.hpp
         ${TESTS}/test_support/test_market_data_parser.cpp
-        ${TESTS}/test_support/mock_execution_gateway.hpp
+        ${TESTS}/test_support/test_market_data_source.hpp
+        ${TESTS}/test_support/test_market_data_source.cpp
+        ${TESTS}/test_support/test_execution_gateway.hpp
         ${TESTS}/test_support/trading_test_configuration.hpp
         ${TESTS}/test_support/trading_test_environment.hpp
         ${TESTS}/test_support/trading_test_environment.cpp
