@@ -26,8 +26,13 @@ FetchContent_Declare(boost
 FetchContent_MakeAvailable(boost)
 #]]
 
+set(THIRD_PARTY_DIR /home/andtokm/DiskS/ProjectsUbuntu/third_party)
+
 # Nlohmann JSON
 include_directories(${THIRD_PARTY_DIR}/json/include)
+
+# SPD Log
+include_directories(${THIRD_PARTY_DIR}/spdlog/include)
 
 
 set(PROJECT_DIR ${CMAKE_SOURCE_DIR}/${PROJECT_NAME})
@@ -39,6 +44,7 @@ set(TESTS       ${PROJECT_DIR}/tests)
 set(CONFIG      ${SOURCES}/config)
 set(CORE        ${SOURCES}/core)
 set(MARKET_DATA ${SOURCES}/market_data)
+set(LOGGING     ${SOURCES}/logging)
 set(EXECUTION   ${SOURCES}/execution)
 set(EXCHANGES   ${SOURCES}/exchanges)
 set(STRATEGY    ${SOURCES}/strategy)
@@ -62,6 +68,7 @@ include_directories(${PNL})
 include_directories(${RISK})
 include_directories(${TESTS})
 include_directories(${BINANCE})
+include_directories(${LOGGING})
 
 # include all components
 add_executable(${PROJECT_NAME}
@@ -99,6 +106,12 @@ add_executable(${PROJECT_NAME}
         ${MARKET_DATA}/book_builder.cpp
         ${MARKET_DATA}/market_event_handler.hpp
         ${MARKET_DATA}/market_event_handler.cpp
+
+        ${LOGGING}/logger.hpp
+        ${LOGGING}/spdlog_logger.hpp
+        ${LOGGING}/spdlog_logger.cpp
+        ${LOGGING}/logger_factory.hpp
+        ${LOGGING}/logger_factory.cpp
 
         ${EXECUTION}/order.hpp
         ${EXECUTION}/execution_gateway.hpp

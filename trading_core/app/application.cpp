@@ -44,6 +44,7 @@ Description : application.cpp
 
 #include "application.hpp"
 #include "json_config_loader.hpp"
+#include "logger_factory.hpp"
 
 namespace
 {
@@ -137,6 +138,7 @@ namespace trading::app
 
     void Application::start()
     {
+        //const auto logger = logging::LoggerFactory::createLogger({}, {});
         if (running)
             return;
 
